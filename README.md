@@ -1,6 +1,15 @@
 # Missed Call Alert
 
-Android app (Kotlin) that watches for missed calls and sends an SMS alert about them.
+Android app (Kotlin) that watches for missed calls and sends an SMS alert about them to the numbers you choose.
+
+## Who it's for
+Company and office staff who can't pick up the phone at work: busy shifts, meetings, call-center or front-desk duty. When a call is missed, the app texts the caller's name and number to your chosen recipients (for example a colleague, a manager or your own second number), so no missed call goes unnoticed.
+
+## Features
+- Message template with owner, company, caller name, number and time
+- Active working hours, so alerts only go out during your shift
+- Merging of repeated missed calls, a daily cap, and an "important callers" list
+- Warns recipients if monitoring stops working (for example a revoked permission)
 
 - Version: 2.1.0 (versionCode 9)
 - Package: com.missedcall.reporter
