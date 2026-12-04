@@ -1,0 +1,125 @@
+# Architecture
+
+Missed Call Alert is a small, view-based Android app (Kotlin, no Compose, no third-party
+libraries). It watches the call log for missed calls and texts a report to a list of numbers.
+
+Everything below is in `app/src/main/java/com/missedcall/reporter/`.
+
+## Layers
+
+```
+detection        MonitorService, Receivers, CatchUpJob, MonitoringControl
+decisions        Policy, Status, Recipients, Template, Perms, Sims, Device
+sending          Runner, Reporter, Health
+storage          Store, Profile, HistoryModel (parsing), Drafts (unsaved edits)
+text             Strings (every user-facing word, Arabic + English)
+ui               MainActivity (host) + ui/* (screens, cards, widgets, colours, motion)
+```
+
+Detection is the part that has worked since v2.1.0 and is deliberately untouched in 2.2.0.
+Anything in the UI talks to it only through `MonitoringControl` and `Runner`.
+
+## File map
+
+| File | What it owns |
+| --- | --- |
+| `MainActivity.kt` | The only activity. Applies the theme, builds the current screen, handles back, language and theme changes, permission results, the contact picker result, "send test" and "retry failed". Saves the current screen and wizard step across rotation. |
+| `ui/Host.kt` | `Host` interface and `Screen` enum: what a screen is allowed to ask the activity for. |
+| `Store.kt` | Every persisted setting (SharedPreferences). One property per setting, with its default. |
+| `Profile.kt` | `Profile` data class, `ProfileSink` / `LocalOnlySink` / `ProfileRepository`, and `Companies.TOP` (the company dropdown list). |
+| `Strings.kt` | All user-facing text. `Strings(ar: Boolean)` returns Arabic when `ar` is true, English otherwise. |
+| `Template.kt` | Message template rendering and the "longer than one SMS" check. |
+| `Permissions.kt` | Which runtime permissions are missing, and their plain-Arabic names. |
+| `Sims.kt` | SIM selection and the SIM line shown under the recipients. |
+| `Recipients.kt` | Phone-number normalisation, validation and the recipient list. |
+| `ContactNames.kt` | Looks a number up in the contacts and returns a display name. |
+| `Policy.kt` | Active hours, the daily cap, and `hhmm()` time formatting. |
+| `Status.kt` | `StatusRules.evaluate()` turns store state into one green/amber/red state with one reason and one fix. |
+| `HistoryModel.kt` | Parses the stored report log into `CallEntry` / `Delivery` / `Outcome` and groups it into `النهاردة` / `امبارح` / older. |
+| `Health.kt` | Last successful check time and the "monitoring was stopped" gap warning. |
+| `Runner.kt` | The single entry point for "send a report now": checks policy, picks recipients, calls the reporter. |
+| `Reporter.kt` | Builds the SMS and sends it, per recipient, including `retryFailed()`. |
+| `Receivers.kt` | SMS sent/delivered callbacks; records each delivery outcome. |
+| `MonitorService.kt` | The foreground service that watches the call log. |
+| `CatchUpJob.kt` | Periodic wake-up so a killed service still catches up. |
+| `MonitoringControl.kt` | Starts and stops monitoring; the only thing the UI calls for that. |
+| `Device.kt` | `isXiaomi()`; used for the Xiaomi-only first-run step. |
+| `ThemeMode.kt` | Resolves Light / Dark / System into a boolean. |
+| `ui/Palette.kt` | Reads the colour tokens from `res/values/colors.xml` into one object. No screen uses a hard-coded colour. |
+| `ui/Kit.kt` | Shared widgets: cards, buttons, gradient header, text fields, toggles, dividers. |
+| `ui/Motion.kt` | The small animations (fade, slide, press) and `SwipeLayout` for moving between screens. |
+| `ui/Drafts.kt` | Unsaved edits for Settings and Profile, so typing survives rotation and a language switch. |
+| `ui/DashboardScreen.kt` | Main screen: status card, recipients, send test, one-line summary, history, advanced diagnostics. |
+| `ui/StatusCard.kt` | The green/amber/red status card with its one fix button and the last-check line. |
+| `ui/HistoryList.kt` | Grouped history, one line per call, expand for per-recipient detail, retry on failures. |
+| `ui/DiagnosticsCard.kt` | Advanced diagnostics with the copy button. |
+| `ui/SettingsScreen.kt` | Settings: profile, recipients, active hours, cap, template, language, theme, advanced. |
+| `ui/ProfileForm.kt` | Name, own number, company dropdown. |
+| `ui/RecipientsEditor.kt` | One number field plus "Add another number", contacts icon, inline errors. |
+| `ui/SimPicker.kt` | SIM choice. |
+| `ui/SystemSettings.kt` | Intents to the Xiaomi autostart and battery screens and the app's own settings. |
+| `ui/ContactPicker.kt` | Opens the system contact picker and reads the chosen number. |
+| `ui/SetupWizard.kt` | First run: permissions, Xiaomi step, recipients, profile, test SMS. |
+
+## Flow of a missed call
+
+```
+call ends missed
+  -> MonitorService content observer on CallLog.Calls
+  -> dedup (already reported?)
+  -> Runner.send()
+       -> Policy: inside active hours? under the daily cap? recipients present?
+       -> Reporter: render Template, send one SMS per recipient
+       -> Receivers: SMS sent / delivered -> delivery outcome stored
+  -> HistoryModel reads the stored log for the dashboard
+```
+
+The status card never guesses: it calls `StatusRules.evaluate()` on the same stored state.
+
+## Colours and dark mode
+
+`res/values/colors.xml` holds every colour token (brand gradient, surfaces, text, alert, ok,
+warn, light and dark variants). `ui/Palette.kt` reads them; `Kit` and the screens use `Palette`
+only. Dark mode is purple-tinted, not grey. The app is view-based, so there is no Compose
+theme: `themes.xml` + `colors.xml` + `Palette` play that role. `ThemeMode` decides which one
+applies (System follows the phone).
+
+## Build
+
+Requires JDK 17 and Android SDK 34.
+
+```
+./gradlew :app:assembleDebug          # debug APK
+./gradlew :app:testDebugUnitTest      # unit + Robolectric UI tests
+./gradlew :app:assembleRelease        # signed release APK
+```
+
+The release build reads `keystore.properties` (store file, password, alias, key password).
+That file and the `.jks` are git-ignored and must never be committed.
+
+## How to add a screen
+
+1. Create `ui/YourScreen.kt` with `fun build(): View`, using `host.kit`, `host.s` and `host.store`.
+2. Add a value to `Screen` in `ui/Host.kt`.
+3. Add the case to `render()` in `MainActivity.kt`.
+4. Add every word to `Strings.kt` (both languages).
+5. Add a Robolectric test in `UiTest.kt` that opens it and checks the visible text.
+
+## How to add a setting
+
+1. Add the property and its default to `Store.kt`.
+2. If the user edits it on the Settings screen, add the field to `SettingsDraft` in `ui/Drafts.kt`.
+3. Add the control in `SettingsScreen.kt`.
+4. Add the label to `Strings.kt`.
+5. If it changes the status card, teach `StatusRules.evaluate()` about it and add a test in `LogicTest.kt`.
+
+## Tests
+
+`app/src/test/java/com/missedcall/reporter/`
+
+| File | Covers |
+| --- | --- |
+| `LogicTest.kt` | Policy, recipients, template, status rules, history grouping and parsing, profile. |
+| `DetectionTest.kt` | Call-log detection and de-duplication (unchanged since 2.1.0). |
+| `FeaturesTest.kt` | Settings and dashboard behaviour end to end through the real activity. |
+| `UiTest.kt` | Robolectric UI: navigation, drafts, dialogs, history, theme, language. |

@@ -119,7 +119,7 @@ class FeaturesTest {
         shadowOf(app).denyPermissions(Manifest.permission.READ_CALL_LOG)
         Reporter.checkAndReport(app, "t")
         val w = sentEntries(); assertEquals(1, w.size)
-        assertTrue(w[0].getString("text"), w[0].getString("text").contains("READ_CALL_LOG"))
+        assertTrue(w[0].getString("text"), w[0].getString("text").contains("Call log"))
         Reporter.checkAndReport(app, "t"); Reporter.checkAndReport(app, "t")
         assertEquals("no spam", 1, sentEntries().size)
     }
@@ -178,20 +178,20 @@ class FeaturesTest {
         val a = openSettings()
         buttons(a).first { it.text.toString() == "11:00" }.performClick()
         assertNotNull(org.robolectric.shadows.ShadowDialog.getLatestDialog())
-        val contactBtns = buttons(a).filter { it.text.toString().contains("جهات الاتصال") }
-        assertEquals(9, contactBtns.size)
-        contactBtns[8].performClick()   // 5th important number
+        val contactBtns = allViews(a.window.decorView).filterIsInstance<android.widget.ImageButton>().filter { it.contentDescription == "جهات الاتصال" }
+        assertEquals(2, contactBtns.size)   // one recipient field, one important-number field
+        contactBtns[1].performClick()
         val started = shadowOf(a).nextStartedActivityForResult
         assertNotNull(started); assertEquals(Intent.ACTION_PICK, started.intent.action)
         assertEquals(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, started.intent.data)
     }
     @Test fun dashboardIsSimpleAdvancedHidesDiagnosticsAndShowsCap() {
-        st.lang = "ar"; st.capOn = true; st.capMax = 1; st.addSentToday(1)
+        st.lang = "ar"; st.activeOn = true; st.capOn = true; st.capMax = 1; st.addSentToday(1)
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val t = texts(a)
         assertTrue(t.toString(), t.any { it.contains("رسايل النهاردة: 1 من 1") })
         assertTrue(t.any { it.contains("وصلت الحد اليومي") })
-        assertTrue(t.any { it.contains("وقت إرسال الرسايل") })
+        assertTrue(t.any { it.contains("11:00 - 20:00") })
         val diag = allViews(a.window.decorView).filterIsInstance<TextView>().first { it.text.toString().contains("تشخيص المراقبة") }
         fun visible(v: View): Boolean { var x: View? = v; while (x != null) { if (x.visibility != View.VISIBLE) return false; x = x.parent as? View }; return true }
         assertFalse("diagnostics hidden by default", visible(diag))
@@ -199,9 +199,9 @@ class FeaturesTest {
         assertTrue("visible after tapping Advanced", visible(diag))
     }
     @Test fun dashboardWarnsWhenPermissionOff() {
-        st.lang = "ar"; shadowOf(app).denyPermissions(Manifest.permission.READ_CALL_LOG)
+        st.lang = "ar"; shadowOf(app).denyPermissions(Manifest.permission.READ_CALL_LOG); st.setupDone = true
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        assertTrue(texts(a).any { it.contains("READ_CALL_LOG") && it.contains("تنبيه") })
+        assertTrue(texts(a).any { it.contains("ناقص: ") && it.contains("سجل المكالمات") })
     }
     @Test fun englishLanguageShowsEnglishHints() {
         st.lang = "en"

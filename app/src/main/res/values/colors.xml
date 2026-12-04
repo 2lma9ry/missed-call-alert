@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's colour tokens, taken from the app icon. Every colour in the UI comes from here (see ui/Palette.kt). -->
+<resources>
+    <!-- brand -->
+    <color name="brandGradientStart">#592CEE</color>
+    <color name="brandGradientEnd">#A51BEA</color>
+    <color name="brandPrimary">#7827ED</color>
+    <color name="brandPrimaryDark">#5B1FCB</color>
+    <color name="onBrand">#FFFFFF</color>
+    <!-- missed-call / alert states only, never decoration -->
+    <color name="alertAccent">#F02E36</color>
+    <!-- light -->
+    <color name="surfaceLight">#FFFFFF</color>
+    <color name="surfaceLightAlt">#F7F5FF</color>
+    <color name="textPrimaryLight">#14101F</color>
+    <color name="textSecondaryLight">#6B6478</color>
+    <!-- dark (deep violet, not grey) -->
+    <color name="surfaceDark">#12081F</color>
+    <color name="surfaceDarkAlt">#1C0F2E</color>
+    <color name="textPrimaryDark">#F3EEFF</color>
+    <color name="textSecondaryDark">#B9AEDB</color>
+
+    <!-- derived from the tokens above, only where a token alone cannot give 4.5:1 text contrast or a tint -->
+    <color name="strokeLight">#DDD5F5</color>
+    <color name="strokeDark">#3B2A5C</color>
+    <color name="brandOnDark">#B794FF</color>
+    <color name="alertTextLight">#C0141B</color>
+    <color name="alertTextDark">#FF7B82</color>
+    <color name="alertBgLight">#FDECEC</color>
+    <color name="alertBgDark">#3A1522</color>
+    <color name="okLight">#1B6B2F</color>
+    <color name="okDark">#7BD88F</color>
+    <color name="okBgLight">#E6F6EA</color>
+    <color name="okBgDark">#14301F</color>
+    <color name="warnLight">#8A5300</color>
+    <color name="warnDark">#FFB74D</color>
+    <color name="warnBgLight">#FFF4DC</color>
+    <color name="warnBgDark">#3A2A12</color>
+</resources>

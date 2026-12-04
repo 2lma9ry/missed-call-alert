@@ -23,6 +23,10 @@ class Store(ctx: Context) {
     var template: String
         get() = sp.getString("template", DEFAULT_TEMPLATE) ?: DEFAULT_TEMPLATE
         set(v) { sp.edit().putString("template", v).commit() }
+    /** The user's own phone number (profile). Optional, local only. */
+    var phone: String get() = sp.getString("phone", "") ?: ""; set(v) { sp.edit().putString("phone", v).commit() }
+    /** "system", "light" or "dark" (see ThemeMode). */
+    var theme: String get() = sp.getString("theme", ThemeMode.SYSTEM) ?: ThemeMode.SYSTEM; set(v) { sp.edit().putString("theme", v).commit() }
     var lang: String get() = sp.getString("lang", "ar") ?: "ar"; set(v) { sp.edit().putString("lang", v).commit() }
     /** Epoch millis. Only calls AFTER this are ever reported. 0 = not set up yet. */
     var baseline: Long get() = sp.getLong("baseline", 0L); set(v) { sp.edit().putLong("baseline", v).commit() }
@@ -114,7 +118,3 @@ class Store(ctx: Context) {
         null
     }
 }
-
-/** Future hook: upload name/company profile to Firestore. No Firebase SDK in this build. */
-interface ProfileReporter { fun report(name: String, company: String) }
-class NoOpProfileReporter : ProfileReporter { override fun report(name: String, company: String) { /* local only */ } }

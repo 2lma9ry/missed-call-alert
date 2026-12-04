@@ -5,11 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.app.job.JobInfo
-import android.app.job.JobParameters
-import android.app.job.JobScheduler
-import android.app.job.JobService
-import android.content.ComponentName
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -22,42 +17,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.CallLog
 import android.telephony.TelephonyManager
-import java.util.concurrent.Executors
-
-object Runner {
-    private val ex = Executors.newSingleThreadExecutor()
-    fun run(f: () -> Unit) { ex.execute { try { f() } catch (e: Exception) { } } }
-}
-
-/** Fallback path that works even when the service is not alive: fires when a call ends. */
-class PhoneStateReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) {
-        if (i.getStringExtra(TelephonyManager.EXTRA_STATE) != TelephonyManager.EXTRA_STATE_IDLE) return
-        val s = Store(c)
-        if (!s.monitoring || !s.setupDone) return
-        val pr = goAsync()
-        val app = c.applicationContext
-        Thread {
-            try {
-                // the call log row is written a moment after the call ends: check twice, dedup makes it safe
-                Thread.sleep(1500); Reporter.checkAndReport(app, "call-ended")
-                Thread.sleep(3500); Reporter.checkAndReport(app, "call-ended")
-            } catch (e: Exception) { } finally { pr.finish() }
-        }.start()
-    }
-}
-
-class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) {
-        val s = Store(c)
-        if (!s.monitoring || !s.setupDone) return
-        MonitorService.start(c)
-        CatchUpJob.schedule(c)
-        val app = c.applicationContext
-        // catch-up for calls that were missed after setup while the phone was off (still never before the baseline)
-        Runner.run { Thread.sleep(8000); Reporter.checkAndReport(app, "boot") }
-    }
-}
 
 class MonitorService : Service() {
     private var rcv: BroadcastReceiver? = null
@@ -86,14 +45,14 @@ class MonitorService : Service() {
 
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         val s = Store(this)
-        val ar = s.lang == "ar"
+        val str = Strings(s.lang == "ar")
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("monitor", if (ar) "المراقبة" else "Monitoring", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("monitor", str.notifChannel, NotificationManager.IMPORTANCE_LOW))
         val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "monitor")
             .setSmallIcon(android.R.drawable.sym_call_missed)
-            .setContentTitle(if (ar) "Missed Call Alert يعمل" else "Missed Call Alert is running")
-            .setContentText(if (ar) "المكالمات الفائتة الجديدة بتتبلغ بالـ SMS" else "New missed calls are reported by SMS")
+            .setContentTitle(str.notifTitle)
+            .setContentText(str.notifText)
             .setContentIntent(pi).setOngoing(true).build()
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -127,33 +86,5 @@ class MonitorService : Service() {
         handler.removeCallbacks(tick)
         rcv = null; obs = null
         super.onDestroy()
-    }
-}
-
-/** Periodic catch-up (about every 15 min, survives reboot). Works even when the service was killed by the phone. */
-class CatchUpJob : JobService() {
-    override fun onStartJob(p: JobParameters): Boolean {
-        val app = applicationContext
-        val s = Store(app)
-        if (!s.monitoring || !s.setupDone) { jobFinished(p, false); return false }
-        Thread {
-            try { Reporter.checkAndReport(app, "job") } catch (e: Exception) { }
-            jobFinished(p, false)
-        }.start()
-        return true
-    }
-    override fun onStopJob(p: JobParameters): Boolean = true
-
-    companion object {
-        private const val ID = 4711
-        fun schedule(c: Context) {
-            try {
-                val js = c.getSystemService(JobScheduler::class.java)
-                val info = JobInfo.Builder(ID, ComponentName(c, CatchUpJob::class.java))
-                    .setPeriodic(15 * 60 * 1000L).setPersisted(true).build()
-                js.schedule(info)
-            } catch (e: Exception) { }
-        }
-        fun cancel(c: Context) { try { c.getSystemService(JobScheduler::class.java).cancel(ID) } catch (e: Exception) { } }
     }
 }
