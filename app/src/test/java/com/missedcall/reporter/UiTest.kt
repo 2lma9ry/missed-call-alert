@@ -42,7 +42,7 @@ class UiTest {
         app = RuntimeEnvironment.getApplication()
         Drafts.clearSettings(); Drafts.clearWizard(); Drafts.historyShown = Drafts.HISTORY_PAGE; Drafts.historyExpanded.clear()
         st = Store(app)
-        st.setupDone = true; st.monitoring = true; st.baseline = 1L; st.lang = "ar"; st.theme = ThemeMode.LIGHT
+        st.setupDone = true; st.monitoring = true; st.termsVersion = Terms.VERSION; st.baseline = 1L; st.lang = "ar"; st.theme = ThemeMode.LIGHT
         st.owner = "Test Owner"; st.company = Companies.TOP[0]; st.recipients = listOf("+201000000001")
         st.diagAt = System.currentTimeMillis() - 120_000
         grant(true)
@@ -56,7 +56,7 @@ class UiTest {
     private fun all(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { all(g.getChildAt(it)) } } ?: emptyList())
     private fun root(a: Activity) = a.window.decorView
     private fun shown(v: View): Boolean { var x: View? = v; while (x != null) { if (x.visibility != View.VISIBLE) return false; x = x.parent as? View }; return true }
-    private fun labels(a: Activity) = all(root(a)).filterIsInstance<TextView>().filter { shown(it) }.map { it.text.toString() }
+    private fun labels(a: Activity) = all(root(a)).filterIsInstance<TextView>().filter { shown(it) }.map { it.text.toString().replace("\u202A", "").replace("\u202C", "") }
     private fun buttons(a: Activity) = all(root(a)).filterIsInstance<Button>()
     private fun button(a: Activity, text: String) = buttons(a).firstOrNull { it.text.toString().contains(text) }
         ?: throw AssertionError("no button '$text'. buttons=" + buttons(a).map { it.text.toString() })
@@ -74,8 +74,8 @@ class UiTest {
         val l = labels(a)
         val i = { t: String -> l.indexOfFirst { it.contains(t) } }
         assertTrue("status first: $l", i("شغال، آخر فحص") in 0 until i("الأرقام اللي هتستلم التقرير"))
-        assertTrue(i("الأرقام اللي هتستلم التقرير") < i("الشريحة:"))
-        assertTrue(i("الشريحة:") < i("إرسال تقرير تجريبي"))
+        assertTrue(i("الأرقام اللي هتستلم التقرير") < i("الشريحة"))
+        assertTrue(i("الشريحة") < i("إرسال تقرير تجريبي"))
         assertTrue(i("إرسال تقرير تجريبي") < i("رسايل النهاردة"))
         assertTrue(i("رسايل النهاردة") < i("آخر التقارير"))
         assertTrue(l.contains("النهاردة"))
@@ -128,7 +128,7 @@ class UiTest {
         assertFalse(l.contains(" ON")); assertFalse(l.contains("none"))
         button(a, "نسخ").performClick()
         val clip = (app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip!!
-        assertTrue(clip.getItemAt(0).text.contains("Missed Call Alert 2.2.0"))
+        assertTrue(clip.getItemAt(0).text.contains("Missed Call Alert 2.3.0"))
     }
     @Test fun noEnglishLeaksInArabicDashboard() {
         addHistory("t1", "x", "sent"); st.diagNote = "no baseline"
@@ -296,5 +296,37 @@ class UiTest {
         val s = Store(app)
         assertTrue(s.setupDone && s.monitoring)
         assertTrue("test SMS recorded", (0 until s.history().length()).any { s.history().getJSONObject(it).getBoolean("test") })
+    }
+
+    // ---- v2.3.0 ----
+    @Test fun termsGateBlocksUntilAccepted() {
+        st.termsVersion = ""
+        val a = launch().get()
+        assertTrue(labels(a).any { it.contains("الشروط والأحكام") })
+        assertFalse(labels(a).contains("آخر التقارير"))
+        val agree = { buttons(a).first { it.text.toString() == "موافق" } }
+        assertFalse("agree is blocked until the box is ticked", agree().isEnabled)
+        assertEquals("", st.termsVersion)
+        all(root(a)).filterIsInstance<android.widget.CheckBox>().first().isChecked = true
+        assertTrue(agree().isEnabled)
+        agree().performClick()
+        assertEquals(Terms.VERSION, st.termsVersion)
+        assertTrue(st.termsAt > 0)
+        assertTrue(labels(a).contains("آخر التقارير"))
+    }
+    @Test fun termsAreReadableFromSettings() {
+        val a = openSettings()
+        all(root(a)).filterIsInstance<TextView>().first { it.text.toString() == "الشروط والأحكام" }.performClick()
+        assertTrue(labels(a).any { it.contains("مفيش سيرفر") })
+        assertFalse(all(root(a)).filterIsInstance<android.widget.CheckBox>().any())
+    }
+    @Test fun addedRecipientCanBeRemovedAgain() {
+        val a = openSettings()
+        val rows = { edits(a).count { e -> e.hint?.toString()?.let { it.startsWith("رقم ") && !it.contains("مهم") } == true } }
+        val before = rows()
+        button(a, "+ رقم تاني")!!.performClick()
+        assertEquals(before + 1, rows())
+        all(root(a)).filterIsInstance<ImageButton>().filter { it.contentDescription == "شيل الرقم" }.first().performClick()
+        assertEquals(before, rows())
     }
 }

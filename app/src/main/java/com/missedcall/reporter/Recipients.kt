@@ -26,3 +26,7 @@ object Recipients {
         return Result(numbers, errors)
     }
 }
+
+/** Keeps a phone number reading left-to-right inside an Arabic sentence. */
+fun showNum(s: String): String =
+    if (s.any { it.isDigit() } && s.none { Character.isLetter(it) }) "\u202A" + s + "\u202C" else s

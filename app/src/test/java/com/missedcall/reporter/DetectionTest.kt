@@ -53,7 +53,7 @@ class DetectionTest {
         shadowOf(app).grantPermissions(Manifest.permission.SEND_SMS, Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CONTACTS)
         val st = Store(app)
-        st.setupDone = true; st.monitoring = true; st.baseline = base; st.activeOn = false; st.mergeOn = false; st.capOn = false
+        st.setupDone = true; st.monitoring = true; st.termsVersion = Terms.VERSION; st.baseline = base; st.activeOn = false; st.mergeOn = false; st.capOn = false
         st.owner = "Owner"; st.company = "Co"; st.recipients = listOf("+201000000001")
         FakeLog.returnNull = false; FakeLog.throwSecurity = false
     }

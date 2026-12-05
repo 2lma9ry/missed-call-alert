@@ -1,39 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's colour tokens, taken from the app icon. Every colour in the UI comes from here (see ui/Palette.kt). -->
+<!-- Brand palette (Concentrix-inspired). Alert red #F02E36 is reserved for missed-call and error states only. -->
 <resources>
-    <!-- brand -->
-    <color name="brandGradientStart">#592CEE</color>
-    <color name="brandGradientEnd">#A51BEA</color>
-    <color name="brandPrimary">#7827ED</color>
-    <color name="brandPrimaryDark">#5B1FCB</color>
+    <color name="brandAccent">#22E3CE</color>
+    <color name="brandAccentDeep">#0FB3A2</color>
+    <color name="brandAccentDark">#1BC9B6</color>
+    <color name="brandInkLight">#0A7A70</color>
+    <color name="brandNavy">#003B59</color>
+    <color name="brandNavyDeep">#002432</color>
     <color name="onBrand">#FFFFFF</color>
-    <!-- missed-call / alert states only, never decoration -->
-    <color name="alertAccent">#F02E36</color>
-    <!-- light -->
-    <color name="surfaceLight">#FFFFFF</color>
-    <color name="surfaceLightAlt">#F7F5FF</color>
-    <color name="textPrimaryLight">#14101F</color>
-    <color name="textSecondaryLight">#6B6478</color>
-    <!-- dark (deep violet, not grey) -->
-    <color name="surfaceDark">#12081F</color>
-    <color name="surfaceDarkAlt">#1C0F2E</color>
-    <color name="textPrimaryDark">#F3EEFF</color>
-    <color name="textSecondaryDark">#B9AEDB</color>
+    <color name="onAccent">#002432</color>
 
-    <!-- derived from the tokens above, only where a token alone cannot give 4.5:1 text contrast or a tint -->
-    <color name="strokeLight">#DDD5F5</color>
-    <color name="strokeDark">#3B2A5C</color>
-    <color name="brandOnDark">#B794FF</color>
-    <color name="alertTextLight">#C0141B</color>
-    <color name="alertTextDark">#FF7B82</color>
+    <color name="surfaceLight">#FFFFFF</color>
+    <color name="surfaceLightAlt">#F1FAFB</color>
+    <color name="strokeLight">#D2E7EA</color>
+    <color name="textPrimaryLight">#002432</color>
+    <color name="textSecondaryLight">#4A6E78</color>
+
+    <!-- OLED dark: true black background, near-black cards so elevation still reads. -->
+    <color name="surfaceDark">#000000</color>
+    <color name="surfaceDarkAlt">#050807</color>
+    <color name="surfaceDarkRaised">#0B1214</color>
+    <color name="strokeDark">#123137</color>
+    <color name="textPrimaryDark">#E6F1F2</color>
+    <color name="textSecondaryDark">#9DB3B8</color>
+
+    <color name="alertAccent">#F02E36</color>
+    <color name="alertTextLight">#B31219</color>
+    <color name="alertTextDark">#FF8A90</color>
     <color name="alertBgLight">#FDECEC</color>
-    <color name="alertBgDark">#3A1522</color>
-    <color name="okLight">#1B6B2F</color>
-    <color name="okDark">#7BD88F</color>
-    <color name="okBgLight">#E6F6EA</color>
-    <color name="okBgDark">#14301F</color>
+    <color name="alertBgDark">#1E0A0C</color>
+
+    <color name="okLight">#0B6B57</color>
+    <color name="okDark">#4FE0C4</color>
+    <color name="okBgLight">#E3F8F3</color>
+    <color name="okBgDark">#041A16</color>
+
     <color name="warnLight">#8A5300</color>
-    <color name="warnDark">#FFB74D</color>
+    <color name="warnDark">#FFC46B</color>
     <color name="warnBgLight">#FFF4DC</color>
-    <color name="warnBgDark">#3A2A12</color>
+    <color name="warnBgDark">#1F1608</color>
 </resources>

@@ -1,17 +1,21 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">@color/brandPrimary</item>
-        <item name="android:colorAccent">@color/brandPrimary</item>
-        <item name="android:statusBarColor">@color/brandPrimaryDark</item>
+        <item name="android:colorPrimary">@color/brandNavy</item>
+        <item name="android:colorAccent">@color/brandAccentDeep</item>
+        <item name="android:statusBarColor">@color/brandNavyDeep</item>
+        <item name="android:navigationBarColor">@color/surfaceLightAlt</item>
         <item name="android:windowBackground">@color/surfaceLightAlt</item>
+        <item name="android:textColorPrimary">@color/textPrimaryLight</item>
+        <item name="android:textColorSecondary">@color/textSecondaryLight</item>
     </style>
+    <!-- OLED dark: true black window, near-black raised surfaces. -->
     <style name="AppTheme.Dark" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">@color/brandPrimary</item>
-        <item name="android:colorAccent">@color/brandOnDark</item>
+        <item name="android:colorPrimary">@color/brandNavy</item>
+        <item name="android:colorAccent">@color/brandAccent</item>
         <item name="android:statusBarColor">@color/surfaceDark</item>
         <item name="android:navigationBarColor">@color/surfaceDark</item>
         <item name="android:windowBackground">@color/surfaceDark</item>
-        <item name="android:colorBackground">@color/surfaceDarkAlt</item>
+        <item name="android:colorBackground">@color/surfaceDark</item>
         <item name="android:textColorPrimary">@color/textPrimaryDark</item>
         <item name="android:textColorSecondary">@color/textSecondaryDark</item>
     </style>

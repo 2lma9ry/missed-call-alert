@@ -107,6 +107,7 @@ class SettingsScreen(private val host: Host) {
             Drafts.clearSettings()
             host.toast(s.saved); host.show(Screen.DASH, false)
         })
+        addView(k.link(s.termsTitle) { host.show(Screen.TERMS, true) })
         addView(k.link(s.back) { host.leaveSettings() })
     }
 

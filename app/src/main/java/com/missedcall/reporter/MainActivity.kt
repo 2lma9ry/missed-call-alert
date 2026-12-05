@@ -23,6 +23,7 @@ import com.missedcall.reporter.ui.Screen
 import com.missedcall.reporter.ui.SettingsScreen
 import com.missedcall.reporter.ui.SetupWizard
 import com.missedcall.reporter.ui.SystemSettings
+import com.missedcall.reporter.ui.TermsScreen
 
 /**
  * The only activity. It owns navigation (setup wizard, dashboard, settings), the theme, permission and
@@ -117,6 +118,7 @@ class MainActivity : Activity(), Host {
         kit = Kit(this, Palette(this, ThemeMode.isDark(store.theme, night)), ar)
         pickHandlers.clear()
         val root: View = when {
+            store.termsVersion != Terms.VERSION -> { dashboard = null; TermsScreen(this, false).build() }
             !store.setupDone -> {
                 dashboard = null
                 val wizard = SetupWizard(this)
@@ -126,6 +128,7 @@ class MainActivity : Activity(), Host {
                 })
             }
             screen == Screen.SETTINGS -> { dashboard = null; SettingsScreen(this).build() }
+            screen == Screen.TERMS -> { dashboard = null; TermsScreen(this, true).build() }
             else -> DashboardScreen(this).also { dashboard = it }.build(autoTestPending.also { autoTestPending = false })
         }
         setContentView(root)
@@ -140,6 +143,13 @@ class MainActivity : Activity(), Host {
         AlertDialog.Builder(this).setTitle(s.discardTitle).setMessage(s.discardText)
             .setPositiveButton(s.discard) { _, _ -> Drafts.clearSettings(); show(Screen.DASH, false) }
             .setNegativeButton(s.keepEditing, null).show()
+    }
+
+    override fun acceptTerms() {
+        store.termsVersion = Terms.VERSION
+        store.termsAt = System.currentTimeMillis()
+        screen = Screen.DASH
+        render(true)
     }
 
     override fun changeLanguage(code: String) { store.lang = code; render() }

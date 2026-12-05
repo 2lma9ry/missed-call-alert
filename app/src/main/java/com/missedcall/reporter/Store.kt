@@ -32,6 +32,10 @@ class Store(ctx: Context) {
     var baseline: Long get() = sp.getLong("baseline", 0L); set(v) { sp.edit().putLong("baseline", v).commit() }
     var monitoring: Boolean get() = sp.getBoolean("monitoring", false); set(v) { sp.edit().putBoolean("monitoring", v).commit() }
     var setupDone: Boolean get() = sp.getBoolean("setupDone", false); set(v) { sp.edit().putBoolean("setupDone", v).commit() }
+    /** The terms version the user accepted ("" = never). See [Terms]. */
+    var termsVersion: String get() = sp.getString("terms_v", "") ?: ""; set(v) { sp.edit().putString("terms_v", v).commit() }
+    /** When the terms were accepted, epoch millis. */
+    var termsAt: Long get() = sp.getLong("terms_at", 0L); set(v) { sp.edit().putLong("terms_at", v).commit() }
     // ---- v2.1 options ----
     var activeOn: Boolean get() = sp.getBoolean("act_on", true); set(v) { sp.edit().putBoolean("act_on", v).commit() }
     var activeStart: Int get() = sp.getInt("act_start", 11 * 60); set(v) { sp.edit().putInt("act_start", v).commit() }  // minutes from midnight

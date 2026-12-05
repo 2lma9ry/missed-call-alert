@@ -20,10 +20,10 @@ class ProfileRepository(private val store: Store, private val sink: ProfileSink 
 
 /** The company dropdown. To change the list edit [TOP] only. The last dropdown entry (other) is added by the UI. */
 object Companies {
-    // PLACEHOLDER list, to be replaced by the verified top 10 call-center companies in Egypt.
+    // Verified list, in order. Edit only this to change the dropdown.
     val TOP: List<String> = listOf(
-        "Concentrix", "Teleperformance", "Sutherland", "Foundever", "Vodafone Intelligent Solutions",
-        "Raya Contact Center", "Majorel", "TTEC", "Xceed", "IBM Egypt"
+        "Teleperformance Egypt", "Concentrix Egypt", "Xceed", "VOIS Egypt", "Sutherland Egypt",
+        "RAYA CX", "iSON Xperiences", "Foundever Egypt", "ETISAL International", "Intelcia Egypt"
     )
     fun isListed(company: String) = TOP.contains(company)
 }

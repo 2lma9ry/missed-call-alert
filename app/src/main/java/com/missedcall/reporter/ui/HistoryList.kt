@@ -42,7 +42,7 @@ class HistoryList(private val host: Host) {
         val (mark, color) = when (e.outcome) {
             Outcome.SENT -> "✔" to p.ok; Outcome.FAILED -> "✖" to p.bad; Outcome.PENDING -> "…" to p.hint; Outcome.SKIPPED -> "–" to p.hint
         }
-        val name = if (e.test) s.testCaller + "  (" + s.testTag + ")" else e.caller
+        val name = if (e.test) s.testCaller + "  (" + s.testTag + ")" else com.missedcall.reporter.showNum(e.caller)
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(e.time))
         val head = k.row(
             k.tv(name, 16f, true).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) },
@@ -71,6 +71,6 @@ class HistoryList(private val host: Host) {
         val status = when (d.status) { "sent" -> s.deliverySent; "failed" -> s.deliveryFailed; "skipped" -> s.deliverySkipped; else -> s.deliveryPending }
         val why = s.reason(d.reason)
         if (d.status == "skipped") return status + if (why.isNotEmpty()) ": $why" else ""
-        return d.num + ": " + status + if (why.isNotEmpty()) " ($why)" else ""
+        return com.missedcall.reporter.showNum(d.num) + ": " + status + if (why.isNotEmpty()) " ($why)" else ""
     }
 }

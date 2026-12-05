@@ -125,4 +125,12 @@ class ProfileTest {
         assertEquals(a.normalized(), a.copy(recipients = listOf("+201000000001", ""), important = emptyList()).normalized())
         assertFalse(a.normalized() == a.copy(template = "u").normalized())
     }
+
+    @Test fun companyListIsTheVerifiedOrder() {
+        assertEquals(
+            listOf("Teleperformance Egypt", "Concentrix Egypt", "Xceed", "VOIS Egypt", "Sutherland Egypt",
+                "RAYA CX", "iSON Xperiences", "Foundever Egypt", "ETISAL International", "Intelcia Egypt"),
+            Companies.TOP
+        )
+    }
 }

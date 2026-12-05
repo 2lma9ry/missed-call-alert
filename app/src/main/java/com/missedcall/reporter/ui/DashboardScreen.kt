@@ -5,6 +5,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.missedcall.reporter.ContactNames
 import com.missedcall.reporter.Policy
+import com.missedcall.reporter.showNum
 
 /** Main screen: status, recipients, test button, one-line summary, history, advanced diagnostics. */
 class DashboardScreen(private val host: Host) {
@@ -43,17 +44,17 @@ class DashboardScreen(private val host: Host) {
         c.addView(k.tv(s.recipientsLabel, 14f, color = k.p.hint))
         for (r in st.recipients) {
             val name = ContactNames.lookup(host.activity, r)
-            c.addView(k.tv(if (name != null) "$name  ·  $r" else r, 17f))
+            c.addView(k.tv(if (name != null) "$name  ·  ${showNum(r)}" else showNum(r), 17f))
         }
         val simName = when (st.sim) { 1, 2 -> SimPicker.label(host, st.sim); else -> s.simDefaultShort }
-        c.addView(k.tv(s.simLine(simName), 15f, color = k.p.hint))
+        c.addView(k.tv(if (simName == s.simDefaultShort) simName else s.simLine(simName), 15f, color = k.p.hint))
         return c
     }
 
     /** The old summary card, collapsed into a single tappable line that opens Settings. */
     private fun summaryRow(): View {
         val sent = st.sentToday()
-        val hours = if (st.activeOn) Policy.hhmm(st.activeStart) + " - " + Policy.hhmm(st.activeEnd) else s.hoursAllDay
+        val hours = if (st.activeOn) showNum(Policy.hhmm(st.activeStart) + " - " + Policy.hhmm(st.activeEnd)) else s.hoursAllDay
         val limit = st.capOn && sent + st.recipients.size > st.capMax
         val line: TextView = k.tv(
             (if (limit) s.limitReached + "  ·  " else "") + s.summaryLine(sent, if (st.capOn) st.capMax else null, hours) + "  ›",

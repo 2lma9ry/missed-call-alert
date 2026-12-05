@@ -41,12 +41,12 @@ class Kit(val activity: Activity, val p: Palette, val rtl: Boolean) {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(16), dp(14), dp(12), dp(14)); background = gradient(16)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
-        addView(tv(title, size, true, p.onPrimary).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+        addView(tv(title, size, true, p.onGradient).apply { layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
         if (trailing != null) addView(trailing)
     }
     /** Small translucent button that sits on the gradient header. */
     fun onBrandButton(text: String, onClick: () -> Unit): Button = Button(activity).apply {
-        this.text = text; textSize = 14f; isAllCaps = false; setTextColor(p.onPrimary); stateListAnimator = null
+        this.text = text; textSize = 14f; isAllCaps = false; setTextColor(p.onGradient); stateListAnimator = null
         background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(10).toFloat() }
         minimumHeight = dp(40); minHeight = dp(40); setPadding(dp(14), 0, dp(14), 0)
         setOnClickListener { onClick() }; Motion.pressable(this)
@@ -55,7 +55,7 @@ class Kit(val activity: Activity, val p: Palette, val rtl: Boolean) {
     /** Main action button, full width, brand gradient. */
     fun btn(text: String, onClick: () -> Unit): Button = Button(activity).apply {
         this.text = text; textSize = 16f; isAllCaps = false; setTextColor(p.onPrimary)
-        background = gradient(10); minimumHeight = dp(52); stateListAnimator = null
+        background = shape(p.primary, null, 12); minimumHeight = dp(52); stateListAnimator = null
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
         setOnClickListener { onClick() }; Motion.pressable(this)
     }
@@ -81,6 +81,9 @@ class Kit(val activity: Activity, val p: Palette, val rtl: Boolean) {
         this.hint = hint; setText(value); inputType = type; textSize = 17f
         setTextColor(p.text); setHintTextColor(p.hint)
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        background = shape(p.card, p.stroke, 10)
+        setPadding(dp(14), dp(12), dp(14), dp(12)); minimumHeight = dp(52)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
     }
     fun onText(e: EditText, f: (String) -> Unit) = e.addTextChangedListener(object : TextWatcher {
         override fun afterTextChanged(s: Editable?) { f(s?.toString() ?: "") }
@@ -109,7 +112,7 @@ class Kit(val activity: Activity, val p: Palette, val rtl: Boolean) {
             addView(Button(activity).apply {
                 text = label; textSize = 15f; isAllCaps = false; stateListAnimator = null; minimumHeight = dp(44)
                 setTextColor(if (on) p.onPrimary else p.text)
-                background = if (on) gradient(10) else shape(p.card, p.stroke, 10)
+                background = if (on) shape(p.primary, null, 10) else shape(p.card, p.stroke, 10)
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(2), 0, dp(2), 0) }
                 setOnClickListener { if (!on) onSelect(i) }
             })
@@ -117,7 +120,18 @@ class Kit(val activity: Activity, val p: Palette, val rtl: Boolean) {
     }
 
     fun spinner(items: List<String>, selected: Int, onSelect: (Int) -> Unit): Spinner = Spinner(activity).apply {
-        adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, items)
+        background = shape(p.card, p.stroke, 10)
+        minimumHeight = dp(52)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
+        adapter = object : android.widget.BaseAdapter() {
+            override fun getCount() = items.size
+            override fun getItem(position: Int): Any = items[position]
+            override fun getItemId(position: Int) = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup?): View =
+                tv(items[position], 17f, color = p.text).apply { setPadding(dp(10), dp(12), dp(10), dp(12)) }
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup?): View =
+                tv(items[position], 17f, color = p.text).apply { setPadding(dp(12), dp(14), dp(12), dp(14)) }
+        }
         setSelection(selected)
         onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) { onSelect(position) }

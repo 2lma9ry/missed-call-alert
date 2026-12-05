@@ -46,7 +46,7 @@ class FeaturesTest {
         shadowOf(app).grantPermissions(Manifest.permission.SEND_SMS, Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CONTACTS)
         st = Store(app)
-        st.setupDone = true; st.monitoring = true; st.baseline = at(0, 0) - 3600_000
+        st.setupDone = true; st.monitoring = true; st.termsVersion = Terms.VERSION; st.baseline = at(0, 0) - 3600_000
         st.owner = "Owner"; st.company = "Co"; st.recipients = listOf("+201000000001"); st.lang = "en"
         st.activeOn = false; st.mergeOn = true; st.capOn = false
         FakeLog.rows = emptyList(); FakeLog.returnNull = false; FakeLog.throwSecurity = false
@@ -142,7 +142,7 @@ class FeaturesTest {
 
     // ---- UI ----
     private fun allViews(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { allViews(g.getChildAt(it)) } } ?: emptyList())
-    private fun texts(a: Activity) = allViews(a.window.decorView).filterIsInstance<TextView>().map { it.text.toString() }
+    private fun texts(a: Activity) = allViews(a.window.decorView).filterIsInstance<TextView>().map { it.text.toString().replace("\u202A","").replace("\u202C","") }
     private fun buttons(a: Activity) = allViews(a.window.decorView).filterIsInstance<Button>()
     private fun edits(a: Activity) = allViews(a.window.decorView).filterIsInstance<EditText>()
     private fun openSettings(): Activity {

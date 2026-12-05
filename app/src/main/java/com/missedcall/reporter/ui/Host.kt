@@ -6,7 +6,7 @@ import com.missedcall.reporter.ProfileRepository
 import com.missedcall.reporter.Store
 import com.missedcall.reporter.Strings
 
-enum class Screen { DASH, SETTINGS }
+enum class Screen { DASH, SETTINGS, TERMS }
 
 /** What the screens may ask of the activity that hosts them. Implemented by MainActivity. */
 interface Host {
@@ -40,4 +40,7 @@ interface Host {
     fun changeTheme(mode: String)
     /** Goes back from Settings, asking before unsaved changes are thrown away. */
     fun leaveSettings()
+
+    /** Records that the user accepted the current terms and continues into the app. */
+    fun acceptTerms()
 }

@@ -46,7 +46,21 @@ class RecipientsEditor(
                 name.text = n ?: ""; name.visibility = if (n == null) View.GONE else View.VISIBLE
                 err.visibility = View.GONE
             }
-            view.addView(k.row(e, pick)); view.addView(name); view.addView(err)
+            val cells = mutableListOf<View>(e, pick)
+            if (list.size > 1) {
+                cells.add(ImageButton(host.activity).apply {
+                    setImageResource(R.drawable.ic_close)
+                    imageTintList = android.content.res.ColorStateList.valueOf(k.p.hint)
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    contentDescription = host.s.removeNumber
+                    layoutParams = LinearLayout.LayoutParams(k.dp(40), k.dp(40))
+                    setOnClickListener {
+                        set(get().toMutableList().also { l -> if (i < l.size) l.removeAt(i) })
+                        build()
+                    }
+                })
+            }
+            view.addView(k.row(*cells.toTypedArray())); view.addView(name); view.addView(err)
             fields.add(e); errors.add(err)
             ContactNames.lookup(host.activity, list[i])?.let { name.text = it; name.visibility = View.VISIBLE }
         }
