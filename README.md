@@ -16,14 +16,17 @@ Company and office staff who can't pick up the phone at work: busy shifts, meeti
 - History grouped by day (today / yesterday), one line per call, tap to see which recipient got it and which failed, retry a failed one
 - First-run setup that asks only for what is needed, with a Xiaomi-specific step for autostart and battery, and a test SMS at the end
 - Recipients by contact name, one field at a time, with a contacts icon
-- Dark mode that follows the phone by default, or Light / Dark / System from Settings
+- OLED dark mode (true black) that follows the phone by default, or Light / Dark / System from Settings
+- Terms & conditions on first run with a required checkbox; readable again from Settings
+- Extra numbers can be removed again; empty numbers are never saved or messaged
 - Arabic and English, switchable from Settings
-- Profile (name, own number, company) used to fill the message template. It stays on the phone only.
+- Profile (name, own number, company from a list of Egyptian employers) used to fill the message template. It stays on the phone only.
+- Concentrix-inspired brand colours and launcher icon
 
 ## Structure
 `ARCHITECTURE.md` explains the file map, the flow of a missed call, how to build, and how to add a screen or a setting.
 
-- Version: 2.2.0 (versionCode 10)
+- Version: 2.3.0 (versionCode 11)
 - Package: com.missedcall.reporter
 - Min SDK 26, target/compile SDK 34
 

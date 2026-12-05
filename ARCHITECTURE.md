@@ -60,6 +60,7 @@ Anything in the UI talks to it only through `MonitoringControl` and `Runner`.
 | `ui/SystemSettings.kt` | Intents to the Xiaomi autostart and battery screens and the app's own settings. |
 | `ui/ContactPicker.kt` | Opens the system contact picker and reads the chosen number. |
 | `ui/SetupWizard.kt` | First run: permissions, Xiaomi step, recipients, profile, test SMS. |
+| `ui/TermsScreen.kt` | The terms & conditions. On first run (and when `Terms.VERSION` changes) the checkbox is required; from Settings it is read-only. The text itself is the single resource `terms_body` in `res/values/strings.xml`. |
 
 ## Flow of a missed call
 
@@ -78,11 +79,12 @@ The status card never guesses: it calls `StatusRules.evaluate()` on the same sto
 
 ## Colours and dark mode
 
-`res/values/colors.xml` holds every colour token (brand gradient, surfaces, text, alert, ok,
-warn, light and dark variants). `ui/Palette.kt` reads them; `Kit` and the screens use `Palette`
-only. Dark mode is purple-tinted, not grey. The app is view-based, so there is no Compose
-theme: `themes.xml` + `colors.xml` + `Palette` play that role. `ThemeMode` decides which one
-applies (System follows the phone).
+`res/values/colors.xml` holds every colour token (teal accent #22E3CE, navy #003B59 / #002432,
+surfaces, text, alert, ok, warn, light and OLED dark variants). `ui/Palette.kt` reads them;
+`Kit` and the screens use `Palette` only. Dark mode is true OLED: black #000000 background with
+near-black #050807 / #0B1214 cards. Red #F02E36 is reserved for alert states. The app is
+view-based, so there is no Compose theme: `themes.xml` + `colors.xml` + `Palette` play that
+role. `ThemeMode` decides which one applies (System follows the phone).
 
 ## Build
 
