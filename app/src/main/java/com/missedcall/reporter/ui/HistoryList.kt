@@ -20,7 +20,7 @@ class HistoryList(private val host: Host) {
 
     fun rebuild() {
         view.removeAllViews()
-        val all = HistoryModel.parse(host.store.history())
+        val all = HistoryModel.parse(host.store.history()).sortedByDescending { it.time }
         view.addView(k.tv(s.recentReports, 18f, true).apply { setPadding(0, k.dp(12), 0, k.dp(4)) })
         if (all.isEmpty()) { view.addView(k.hint(s.noReports)); return }
         val shown = all.take(Drafts.historyShown)
@@ -33,6 +33,8 @@ class HistoryList(private val host: Host) {
             for (e in g.entries) view.addView(row(e))
         }
         if (all.size > shown.size) view.addView(k.outline(s.showMore) { Drafts.historyShown += 20; rebuild() })
+        // Rows fade in one after another so a new report lands softly instead of jumping into place.
+        Motion.stagger(view, 10)
     }
 
     private fun row(e: CallEntry): View {
@@ -58,6 +60,7 @@ class HistoryList(private val host: Host) {
         val open = e.id in Drafts.historyExpanded
         detail.visibility = if (open) View.VISIBLE else View.GONE
         card.addView(detail)
+        Motion.pressable(card)
         head.setOnClickListener {
             val show = detail.visibility != View.VISIBLE
             if (show) Drafts.historyExpanded.add(e.id) else Drafts.historyExpanded.remove(e.id)

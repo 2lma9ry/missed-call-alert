@@ -15,7 +15,7 @@ import java.util.Locale
 import java.util.UUID
 
 object Reporter {
-    private fun callerName(c: Context, number: String, cached: String?): String {
+    private fun callerName(c: Context, number: String): String {
         if (number.isEmpty()) return ""
         try {
             if (Perms.has(c, android.Manifest.permission.READ_CONTACTS)) {
@@ -83,14 +83,14 @@ object Reporter {
 
     /** Decides what to do with newly detected missed calls: active hours, merge, important, daily cap. Detection is NOT affected. */
     fun dispatch(c: Context, s: Store, found: List<Call>) {
-        val str = Strings(s.lang == "ar")
+        val str = Strings(s.lang)
         val sorted = found.sortedBy { it.date }
         val rec = s.recipients.size
         val important = s.important
         val used = HashSet<Long>()
         for (m in sorted) {
             if (m.id in used) continue
-            val nm = callerName(c, m.number, m.cached).ifEmpty { m.cached ?: "" }
+            val nm = callerName(c, m.number).ifEmpty { m.cached ?: "" }
             val number = m.number.ifEmpty { str.unknownNumber }
             val who = if (nm.isEmpty()) number else "$nm $number"
             val isImp = Policy.isImportant(important, m.number)
@@ -192,7 +192,7 @@ class SmsSentReceiver : android.content.BroadcastReceiver() {
         if (resultCode == android.app.Activity.RESULT_OK) {
             if (part == parts - 1) s.updateResult(eid, idx, "sent", note)
         } else {
-            val str = Strings(s.lang == "ar")
+            val str = Strings(s.lang)
             val why = when (resultCode) {
                 SmsManager.RESULT_ERROR_GENERIC_FAILURE -> str.failGeneric
                 SmsManager.RESULT_ERROR_RADIO_OFF -> str.failRadioOff

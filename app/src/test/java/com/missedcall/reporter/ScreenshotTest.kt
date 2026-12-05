@@ -63,7 +63,7 @@ class ScreenshotTest {
             val all = ArrayList<View>()
             fun walk(v: View) { all.add(v); (v as? android.view.ViewGroup)?.let { g -> for (i in 0 until g.childCount) walk(g.getChildAt(i)) } }
             walk(a.window.decorView); all.filterIsInstance<Button>()
-        }.first { it.text.toString() == "الإعدادات" }
+        }.first { it.text.toString() == "الإعدادات" || it.text.toString() == "Paramètres" }
         btn.performClick()
         return a
     }
@@ -76,6 +76,24 @@ class ScreenshotTest {
         st.setupDone = false
         shot(open(ThemeMode.LIGHT), "wizard_light")
     }
+    /** Three reports from today, oldest first as stored, so the list order is visible in the render. */
+    private fun seedHistory() {
+        fun add(id: String, minsAgo: Long, caller: String) = st.addHistory(
+            org.json.JSONObject().put("id", id).put("ts", System.currentTimeMillis() - minsAgo * 60_000)
+                .put("call", System.currentTimeMillis() - minsAgo * 60_000).put("caller", caller)
+                .put("test", false).put("text", "hello")
+                .put("results", org.json.JSONArray().put(org.json.JSONObject().put("num", "+201000000001").put("status", "sent"))))
+        add("a", 600, "أحمد سيد")
+        add("b", 120, "منى عبد الله")
+        add("c", 20, "كريم فؤاد")
+    }
+
+    @Test fun dashboardWithHistory() { seedHistory(); shot(open(ThemeMode.LIGHT), "dashboard_history") }
+    @Test fun dashboardWithHistoryFrench() { st.lang = "fr"; seedHistory(); shot(open(ThemeMode.LIGHT), "dashboard_history_fr") }
+    @Test fun dashboardFrench() { st.lang = "fr"; shot(open(ThemeMode.LIGHT), "dashboard_fr") }
+    @Test fun settingsFrench() { st.lang = "fr"; shot(openSettings(ThemeMode.LIGHT), "settings_fr") }
+    @Test fun termsFrench() { st.lang = "fr"; st.termsVersion = ""; shot(open(ThemeMode.LIGHT), "terms_fr") }
+    @Test fun termsEnglish() { st.lang = "en"; st.termsVersion = ""; shot(open(ThemeMode.LIGHT), "terms_en") }
     @Test fun termsLight() {
         st.termsVersion = ""
         shot(open(ThemeMode.LIGHT), "terms_light")

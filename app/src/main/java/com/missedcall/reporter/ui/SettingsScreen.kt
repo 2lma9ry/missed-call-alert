@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import com.missedcall.reporter.MonitorService
 import com.missedcall.reporter.Policy
 import com.missedcall.reporter.Recipients
+import com.missedcall.reporter.Strings
 import com.missedcall.reporter.Tpl
 import com.missedcall.reporter.ThemeMode
 
@@ -31,7 +32,7 @@ class SettingsScreen(private val host: Host) {
         addView(k.header(s.settings, 22f))
 
         addView(k.section(s.languageTitle))
-        addView(k.segmented(listOf("العربية", "English"), if (st.lang == "ar") 0 else 1) { host.changeLanguage(if (it == 0) "ar" else "en") })
+        addView(k.segmented(Strings.LANG_NAMES, Strings.LANGS.indexOf(st.lang).coerceAtLeast(0)) { host.changeLanguage(Strings.LANGS[it]) })
         addView(k.section(s.themeTitle))
         val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
         addView(k.segmented(listOf(s.themeSystem, s.themeLight, s.themeDark), modes.indexOf(st.theme).coerceAtLeast(0)) { host.changeTheme(modes[it]) })

@@ -52,9 +52,9 @@ class Store(ctx: Context) {
     fun sentToday(): Int = synchronized(LOCK) { if (dayKey == today()) dayCnt else 0 }
     fun addSentToday(n: Int) = synchronized(LOCK) { if (dayKey != today()) { dayKey = today(); dayCnt = 0 }; dayCnt = dayCnt + n }
     /** number -> last reported call time, for merging repeated calls */
-    fun lastCall(num: String): Long = synchronized(LOCK) { try { JSONObject(sp.getString("last_call", "{}")).optLong(num, 0L) } catch (e: Exception) { 0L } }
+    fun lastCall(num: String): Long = synchronized(LOCK) { try { JSONObject(sp.getString("last_call", "{}") ?: "{}").optLong(num, 0L) } catch (e: Exception) { 0L } }
     fun setLastCall(num: String, t: Long) = synchronized(LOCK) {
-        val o = try { JSONObject(sp.getString("last_call", "{}")) } catch (e: Exception) { JSONObject() }
+        val o = try { JSONObject(sp.getString("last_call", "{}") ?: "{}") } catch (e: Exception) { JSONObject() }
         o.put(num, t)
         if (o.length() > 200) { val k = o.keys().next(); o.remove(k) }
         sp.edit().putString("last_call", o.toString()).commit()

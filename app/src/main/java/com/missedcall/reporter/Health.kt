@@ -23,7 +23,7 @@ object Health {
         if (!Perms.has(c, android.Manifest.permission.SEND_SMS) || s.recipients.isEmpty()) return
         if (s.activeOn && !Policy.inWindow(s, now)) return            // wait for working hours
         if (s.warnAt > 0 && now - s.warnAt < MIN_BETWEEN_WARNINGS_MS) return
-        val str = Strings(s.lang == "ar")
+        val str = Strings(s.lang)
         val parts = ArrayList<String>()
         if (permNew) parts.add(str.warnPermOff(missing.map { str.permName(it) }))
         if (s.gapPending.isNotEmpty()) {

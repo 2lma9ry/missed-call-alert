@@ -114,7 +114,7 @@ class MainActivity : Activity(), Host {
     private fun render(animate: Boolean, forward: Boolean = true) {
         val ar = store.lang == "ar"
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        s = Strings(ar)
+        s = Strings(store.lang)
         kit = Kit(this, Palette(this, ThemeMode.isDark(store.theme, night)), ar)
         pickHandlers.clear()
         val root: View = when {

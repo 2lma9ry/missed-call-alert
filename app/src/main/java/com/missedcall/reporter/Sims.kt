@@ -27,7 +27,7 @@ object Sims {
                 else @Suppress("DEPRECATION") SmsManager.getSmsManagerForSubscriptionId(s.first)
                 return Pair(m, "")
             }
-            note = Strings(Store(c).lang == "ar").simMissingNote(slot)
+            note = Strings(Store(c).lang).simMissingNote(slot)
         } else note = ""
         val m = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(SmsManager::class.java) else @Suppress("DEPRECATION") SmsManager.getDefault()
         return Pair(m, note)

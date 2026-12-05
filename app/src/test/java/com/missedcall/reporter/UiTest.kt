@@ -128,7 +128,7 @@ class UiTest {
         assertFalse(l.contains(" ON")); assertFalse(l.contains("none"))
         button(a, "نسخ").performClick()
         val clip = (app.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip!!
-        assertTrue(clip.getItemAt(0).text.contains("Missed Call Alert 2.3.0"))
+        assertTrue(clip.getItemAt(0).text.contains("Missed Call Alert " + BuildConfig.VERSION_NAME))
     }
     @Test fun noEnglishLeaksInArabicDashboard() {
         addHistory("t1", "x", "sent"); st.diagNote = "no baseline"

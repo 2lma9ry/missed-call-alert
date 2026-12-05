@@ -45,7 +45,7 @@ class MonitorService : Service() {
 
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         val s = Store(this)
-        val str = Strings(s.lang == "ar")
+        val str = Strings(s.lang)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("monitor", str.notifChannel, NotificationManager.IMPORTANCE_LOW))
         val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
