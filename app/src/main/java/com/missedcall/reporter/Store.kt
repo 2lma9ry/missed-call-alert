@@ -13,9 +13,25 @@ class Store(ctx: Context) {
     companion object {
         val LOCK = Any()
         const val DEFAULT_TEMPLATE = "Missed call for {owner}: {name} {number} at {time}"
+        const val DEFAULT_SMS_TEMPLATE = "SMS for {owner} from {name} {number} at {time}: {text}"
+        /** Missed-call reports (the default) or forwarding of incoming SMS. */
+        const val MODE_CALLS = "calls"
+        const val MODE_SMS = "sms"
         const val MAX_HISTORY = 100
         const val MAX_PROCESSED = 3000
+        const val MAX_SMS_SEEN = 100
     }
+
+    /** What the app watches: missed calls ([MODE_CALLS], the default) or incoming SMS ([MODE_SMS]). */
+    var mode: String
+        get() = if (sp.getString("mode", MODE_CALLS) == MODE_SMS) MODE_SMS else MODE_CALLS
+        set(v) { sp.edit().putString("mode", v).commit() }
+    /** The message sent in SMS mode; {text} is the incoming message. */
+    var smsTemplate: String
+        get() = sp.getString("sms_template", DEFAULT_SMS_TEMPLATE) ?: DEFAULT_SMS_TEMPLATE
+        set(v) { sp.edit().putString("sms_template", v).commit() }
+    /** When an incoming SMS was last handled (diagnostics only). */
+    var smsAt: Long get() = sp.getLong("sms_at", 0L); set(v) { sp.edit().putLong("sms_at", v).commit() }
 
     var owner: String get() = sp.getString("owner", "") ?: ""; set(v) { sp.edit().putString("owner", v).commit() }
     var company: String get() = sp.getString("company", "") ?: ""; set(v) { sp.edit().putString("company", v).commit() }
@@ -81,6 +97,19 @@ class Store(ctx: Context) {
         set(v) { sp.edit().putString("recipients", v.joinToString("\n")).commit() }
 
     // ---- dedup ----
+    fun seenSms(sig: String): Boolean = synchronized(LOCK) {
+        val a = try { JSONArray(sp.getString("sms_seen", "[]") ?: "[]") } catch (e: Exception) { JSONArray() }
+        (0 until a.length()).any { a.optString(it) == sig }
+    }
+    fun markSms(sig: String) = synchronized(LOCK) {
+        val old = try { JSONArray(sp.getString("sms_seen", "[]") ?: "[]") } catch (e: Exception) { JSONArray() }
+        val out = JSONArray()
+        for (i in 0 until old.length()) if (old.optString(i) != sig) out.put(old.optString(i))
+        out.put(sig)
+        while (out.length() > MAX_SMS_SEEN) out.remove(0)
+        sp.edit().putString("sms_seen", out.toString()).commit()
+    }
+
     fun isProcessed(id: Long): Boolean = synchronized(LOCK) {
         (sp.getString("processed", "") ?: "").split(",").contains(id.toString())
     }

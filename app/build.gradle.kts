@@ -11,8 +11,8 @@ android {
         applicationId = "com.missedcall.reporter"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "2.4.0"
+        versionCode = 13
+        versionName = "2.5.0"
     }
     val ksFile = rootProject.file("keystore.properties")
     val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
@@ -41,7 +41,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.maxHeapSize = "1024m" }
+        unitTests.all { it.maxHeapSize = "600m" }
     }
     applicationVariants.all {
         outputs.all {

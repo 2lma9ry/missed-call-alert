@@ -33,6 +33,7 @@ class MonitorService : Service() {
 
     companion object {
         fun start(c: Context) {
+            if (Store(c).mode == Store.MODE_SMS) return       // SMS mode runs without a foreground service
             try {
                 val i = Intent(c, MonitorService::class.java)
                 c.startForegroundService(i)

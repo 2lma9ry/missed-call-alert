@@ -58,6 +58,7 @@ class Strings(val lang: String = AR_CODE) {
     // ---------- permissions ----------
     fun permName(raw: String): String = when (raw.substringAfterLast('.')) {
         "SEND_SMS" -> t("إرسال الرسائل", "Send SMS", "Envoyer des SMS")
+        "RECEIVE_SMS" -> t("استقبال الرسائل", "Receive SMS", "Recevoir des SMS")
         "READ_CALL_LOG" -> t("سجل المكالمات", "Call log", "Journal d'appels")
         "READ_PHONE_STATE" -> t("حالة الهاتف والشرائح", "Phone and SIM state", "État du téléphone et des SIM")
         "READ_CONTACTS" -> t("جهات الاتصال", "Contacts", "Contacts")
@@ -193,6 +194,29 @@ class Strings(val lang: String = AR_CODE) {
     val themeSystem = t("النظام", "System", "Système")
     val themeLight = t("فاتح", "Light", "Clair")
     val themeDark = t("غامق", "Dark", "Sombre")
+
+    // ---------- mode (missed calls or incoming SMS) ----------
+    val modeTitle = t("وضع التطبيق", "App mode", "Mode de l'application")
+    val modeCalls = t("مكالمات فايتة", "Missed calls", "Appels manqués")
+    val modeSms = t("رسايل واردة", "Incoming SMS", "SMS entrants")
+    val modeCallsHint = t("التطبيق بيبعت SMS بتفاصيل المكالمة اللي فاتتك.", "The app sends an SMS with the details of a call you missed.", "L'application envoie un SMS avec les détails d'un appel manqué.")
+    val modeSmsHint = t(
+        "التطبيق بيحوّل كل رسالة واردة للأرقام اللي تحت، بنفس ساعات العمل والحد اليومي.",
+        "The app forwards every incoming SMS to the numbers below, with the same working hours and daily limit.",
+        "L'application transfère chaque SMS entrant aux numéros ci-dessous, avec les mêmes heures de travail et la même limite quotidienne.")
+    fun modeLine(name: String) = t("الوضع: $name", "Mode: $name", "Mode : $name")
+    val smsTemplateHint = t(
+        "اكتب {text} مكان نص الرسالة الواردة.",
+        "Put {text} where the incoming message goes.",
+        "Mettez {text} à la place du message reçu.")
+    val previewSmsText = t("كود التحقق 1234", "Your code is 1234", "Votre code est 1234")
+    val testSmsBody = t("رسالة تجربة", "Test message", "Message de test")
+    fun smsFrom(who: String) = t("رسالة من $who", "SMS from $who", "SMS de $who")
+    val statusSmsOn = t("شغال، بيحوّل الرسايل الواردة", "Working, forwarding incoming SMS", "En marche, transfert des SMS entrants")
+    val statusSmsDetail = t(
+        "أي رسالة واردة بتتبعت على طول للأرقام اللي تحت.",
+        "Every incoming SMS is sent right away to the numbers below.",
+        "Chaque SMS entrant est envoyé tout de suite aux numéros ci-dessous.")
     val ownerHint = t("الاسم", "Name", "Nom")
     val phoneHint = t("رقمك (اختياري)", "Your phone number (optional)", "Votre numéro (facultatif)")
     val companyLabel = t("الشركة", "Company", "Entreprise")
@@ -229,6 +253,8 @@ class Strings(val lang: String = AR_CODE) {
 
     // ---------- diagnostics ----------
     val diagTitle = t("تشخيص المراقبة", "Detection diagnostics", "Diagnostic de la surveillance")
+    val diagMode = t("الوضع: ", "Mode: ", "Mode : ")
+    val diagLastSms = t("آخر رسالة اتحوّلت: ", "Last SMS forwarded: ", "Dernier SMS transféré : ")
     val on = t("شغالة", "ON", "ACTIF")
     val off = t("متوقفة", "OFF", "INACTIF")
     val none = t("مفيش", "none", "aucun")

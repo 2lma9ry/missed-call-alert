@@ -5,11 +5,12 @@ import java.util.Date
 import java.util.Locale
 
 object Tpl {
-    fun render(t: String, owner: String, company: String, name: String, number: String, whenMs: Long): String {
+    fun render(t: String, owner: String, company: String, name: String, number: String, whenMs: Long, text: String = ""): String {
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(whenMs))
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(whenMs))
         return t.replace("{owner}", owner).replace("{company}", company).replace("{name}", name)
             .replace("{number}", number).replace("{time}", time).replace("{date}", date)
+            .replace("{text}", text)   // last: the incoming message is never itself substituted
     }
 
     private const val GSM = "@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà"

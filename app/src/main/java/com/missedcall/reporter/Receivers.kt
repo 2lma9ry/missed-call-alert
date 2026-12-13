@@ -27,10 +27,35 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val s = Store(c)
         if (!s.monitoring || !s.setupDone) return
+        if (s.mode == Store.MODE_SMS) return       // the system wakes the app for every message; nothing to restart
         MonitorService.start(c)
         CatchUpJob.schedule(c)
         val app = c.applicationContext
         // catch-up for calls that were missed after setup while the phone was off (still never before the baseline)
         Runner.run { Thread.sleep(8000); Reporter.checkAndReport(app, "boot") }
+    }
+}
+
+/**
+ * SMS mode: the system delivers every incoming message here, even when the app was not running.
+ * The broadcast is ignored unless the user turned SMS mode on, so call mode never touches messages.
+ */
+class SmsReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action != android.provider.Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+        val s = Store(c)
+        if (!s.setupDone || !s.monitoring || s.mode != Store.MODE_SMS) return
+        if (!Perms.has(c, android.Manifest.permission.RECEIVE_SMS) || !Perms.has(c, android.Manifest.permission.SEND_SMS)) return
+        val parts = try {
+            android.provider.Telephony.Sms.Intents.getMessagesFromIntent(i).map {
+                SmsForward.Part(it.originatingAddress ?: "", it.messageBody ?: "", it.timestampMillis)
+            }
+        } catch (e: Exception) { return }
+        if (parts.isEmpty()) return
+        val app = c.applicationContext
+        val done = goAsync()
+        Thread {
+            try { SmsForward.dispatch(app, s, SmsForward.merge(parts)) } catch (e: Exception) { } finally { done?.finish() }
+        }.start()
     }
 }

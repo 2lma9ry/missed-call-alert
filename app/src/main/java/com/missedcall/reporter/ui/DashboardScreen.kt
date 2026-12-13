@@ -5,6 +5,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.missedcall.reporter.ContactNames
 import com.missedcall.reporter.Policy
+import com.missedcall.reporter.Store
 import com.missedcall.reporter.showNum
 
 /** Main screen: status, recipients, test button, one-line summary, history, advanced diagnostics. */
@@ -18,6 +19,7 @@ class DashboardScreen(private val host: Host) {
         addView(k.header(s.appName, 22f, k.onBrandButton(s.settings) { host.show(Screen.SETTINGS, true) }))
         status = StatusCard(host)
         addView(status.view)
+        addView(modeLine())
         addView(recipientsCard())
         val result = k.tv("", 14f)
         addView(k.btn(s.testBtn) { host.runTest(result) })
@@ -38,6 +40,15 @@ class DashboardScreen(private val host: Host) {
     }
 
     fun refreshStatus() { if (::status.isInitialized) status.update() }
+
+    /** One tappable line telling which mode is on, since the app can watch calls or messages. */
+    private fun modeLine(): View {
+        val name = if (st.mode == Store.MODE_SMS) s.modeSms else s.modeCalls
+        val line = k.tv(s.modeLine(name) + "  ›", 14f, color = k.p.hint)
+        line.setPadding(k.dp(4), k.dp(2), k.dp(4), k.dp(6))
+        line.setOnClickListener { host.show(Screen.SETTINGS, true) }
+        return line
+    }
 
     private fun recipientsCard(): View {
         val c = k.card()

@@ -1,9 +1,27 @@
 # Architecture
 
 Missed Call Alert is a small, view-based Android app (Kotlin, no Compose, no third-party
-libraries). It watches the call log for missed calls and texts a report to a list of numbers.
+libraries). It has two modes: it watches the call log for missed calls and texts a report to a
+list of numbers, or it forwards every incoming SMS to the same numbers.
 
 Everything below is in `app/src/main/java/com/missedcall/reporter/`.
+
+## The two modes
+
+`Store.mode` is `"calls"` (default) or `"sms"`. It is the only switch between them, and the two
+modes share everything else: recipients, SIM, working hours, important numbers, daily cap,
+history and the message-template machinery.
+
+| | `calls` | `sms` |
+| --- | --- | --- |
+| Trigger | call-log observer in `MonitorService`, `PhoneStateReceiver`, `CatchUpJob` | `SmsReceiver` (manifest receiver, woken by the system) |
+| Permissions | `SEND_SMS`, `READ_CALL_LOG`, `READ_PHONE_STATE`, `READ_CONTACTS` | `SEND_SMS`, `RECEIVE_SMS`, `READ_PHONE_STATE`, `READ_CONTACTS` |
+| Background work | foreground service + periodic job | none |
+| Template | `Store.template` | `Store.smsTemplate` (`{text}` is the incoming message) |
+
+The restricted `RECEIVE_SMS` permission is declared in the manifest but only requested when the
+user turns SMS mode on (`MainActivity.changeMode` -> `Perms.missing(context, mode)`), so the app
+installs and works in call mode without ever asking for it.
 
 ## Layers
 
@@ -39,7 +57,8 @@ Anything in the UI talks to it only through `MonitoringControl` and `Runner`.
 | `Health.kt` | Last successful check time and the "monitoring was stopped" gap warning. |
 | `Runner.kt` | The single entry point for "send a report now": checks policy, picks recipients, calls the reporter. |
 | `Reporter.kt` | Builds the SMS and sends it, per recipient, including `retryFailed()`. |
-| `Receivers.kt` | SMS sent/delivered callbacks; records each delivery outcome. |
+| `Receivers.kt` | `PhoneStateReceiver` and `BootReceiver` (call mode), and `SmsReceiver`, which forwards incoming SMS in SMS mode. |
+| `SmsForward.kt` | SMS mode: joins the parts of one message (`merge`), identifies it (`signature`, so a repeated broadcast is never sent twice) and dispatches it through the same recipients, working hours and daily cap as calls. |
 | `MonitorService.kt` | The foreground service that watches the call log. |
 | `CatchUpJob.kt` | Periodic wake-up so a killed service still catches up. |
 | `MonitoringControl.kt` | Starts and stops monitoring; the only thing the UI calls for that. |
@@ -53,7 +72,7 @@ Anything in the UI talks to it only through `MonitoringControl` and `Runner`.
 | `ui/StatusCard.kt` | The green/amber/red status card with its one fix button and the last-check line. |
 | `ui/HistoryList.kt` | Grouped history, one line per call, expand for per-recipient detail, retry on failures. |
 | `ui/DiagnosticsCard.kt` | Advanced diagnostics with the copy button. |
-| `ui/SettingsScreen.kt` | Settings: profile, recipients, active hours, cap, template, language, theme, advanced. |
+| `ui/SettingsScreen.kt` | Settings: profile, recipients, active hours, cap, template, mode, language, theme, advanced. |
 | `ui/ProfileForm.kt` | Name, own number, company dropdown. |
 | `ui/RecipientsEditor.kt` | One number field plus "Add another number", contacts icon, inline errors. |
 | `ui/SimPicker.kt` | SIM choice. |
@@ -76,6 +95,24 @@ call ends missed
 ```
 
 The status card never guesses: it calls `StatusRules.evaluate()` on the same stored state.
+
+## Flow of an incoming SMS (SMS mode)
+
+```
+message arrives
+  -> SmsReceiver (manifest, android.provider.Telephony.SMS_RECEIVED)
+       -> ignored unless setupDone && monitoring && mode == "sms"
+  -> SmsForward.merge(): parts of one message joined by sender + timestamp
+  -> SmsForward.dispatch()
+       -> dedup on the message signature
+       -> Policy: inside active hours? under the daily cap?
+       -> Reporter: render smsTemplate, send one SMS per recipient
+  -> same history list and status card as calls
+```
+
+SMS mode has no periodic check, so `StatusRules.evaluateSms()` only looks at monitoring state,
+permissions and battery. Skipped messages (outside working hours, or over the daily cap) are
+still recorded in the history with their text, so nothing disappears silently.
 
 ## Colours and dark mode
 
@@ -125,3 +162,4 @@ That file and the `.jks` are git-ignored and must never be committed.
 | `DetectionTest.kt` | Call-log detection and de-duplication (unchanged since 2.1.0). |
 | `FeaturesTest.kt` | Settings and dashboard behaviour end to end through the real activity. |
 | `UiTest.kt` | Robolectric UI: navigation, drafts, dialogs, history, theme, language. |
+| `SmsModeTest.kt` | SMS mode: part merging, signatures, forwarding, dedup, cap and working hours, mode-specific permissions, the manifest receiver, and the settings/dashboard UI for the mode switch. |

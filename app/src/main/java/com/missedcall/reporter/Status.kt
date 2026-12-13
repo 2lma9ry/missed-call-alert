@@ -22,4 +22,12 @@ object StatusRules {
             else -> st(Level.GREEN, Reason.OK, Fix.NONE)
         }
     }
+
+    /** SMS mode has no periodic check: the system wakes the app for every message, so only state, permissions and battery matter. */
+    fun evaluateSms(monitoring: Boolean, missingPerms: List<String>, batteryRestricted: Boolean): Status = when {
+        !monitoring -> Status(Level.RED, Reason.MONITORING_OFF, Fix.TURN_ON, null, missingPerms)
+        missingPerms.isNotEmpty() -> Status(Level.RED, Reason.PERMISSION_MISSING, Fix.GRANT, null, missingPerms)
+        batteryRestricted -> Status(Level.AMBER, Reason.BATTERY_RESTRICTED, Fix.BATTERY, null, missingPerms)
+        else -> Status(Level.GREEN, Reason.OK, Fix.NONE, null, missingPerms)
+    }
 }

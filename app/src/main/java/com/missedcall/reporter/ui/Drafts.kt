@@ -30,7 +30,7 @@ data class ProfileDraft(val name: String, val phone: String, val companyChoice: 
 data class SettingsDraft(
     val profile: ProfileDraft, val recipients: List<String>, val sim: Int, val template: String,
     val activeOn: Boolean, val activeStart: Int, val activeEnd: Int, val mergeOn: Boolean,
-    val capOn: Boolean, val capMax: String, val important: List<String>
+    val capOn: Boolean, val capMax: String, val important: List<String>, val smsTemplate: String = ""
 ) {
     /** Same draft without empty rows, used to tell whether anything really changed. */
     fun normalized() = copy(
@@ -42,7 +42,7 @@ data class SettingsDraft(
         fun from(st: Store, profile: Profile) = SettingsDraft(
             ProfileDraft.from(profile), st.recipients.ifEmpty { listOf("") }, st.sim, st.template,
             st.activeOn, st.activeStart, st.activeEnd, st.mergeOn, st.capOn, st.capMax.toString(),
-            st.important.ifEmpty { listOf("") })
+            st.important.ifEmpty { listOf("") }, st.smsTemplate)
     }
 }
 

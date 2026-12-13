@@ -13,6 +13,7 @@ class CatchUpJob : JobService() {
         val app = applicationContext
         val s = Store(app)
         if (!s.monitoring || !s.setupDone) { jobFinished(p, false); return false }
+        if (s.mode == Store.MODE_SMS) { jobFinished(p, false); return false }
         Thread {
             try { Reporter.checkAndReport(app, "job") } catch (e: Exception) { }
             jobFinished(p, false)

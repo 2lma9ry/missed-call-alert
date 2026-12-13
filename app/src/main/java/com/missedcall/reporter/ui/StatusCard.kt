@@ -13,6 +13,7 @@ import com.missedcall.reporter.Reason
 import com.missedcall.reporter.Reporter
 import com.missedcall.reporter.Runner
 import com.missedcall.reporter.StatusRules
+import com.missedcall.reporter.Store
 
 /** The top card of the dashboard: one status line (green, amber or red), one fix button, and the monitoring switch. */
 class StatusCard(private val host: Host) {
@@ -27,7 +28,7 @@ class StatusCard(private val host: Host) {
     private fun makeSwitch() = k.switch(s.monitoringSwitch, st.monitoring) { on ->
         if (on == st.monitoring) return@switch
         if (on) {
-            if (!Perms.allGranted(host.activity)) { monitorSwitch.isChecked = false; host.requestMissingPermissions(); return@switch }
+            if (!Perms.allGranted(host.activity, st.mode)) { monitorSwitch.isChecked = false; host.requestMissingPermissions(); return@switch }
             MonitoringControl.enable(host.activity, st)
         } else MonitoringControl.disable(host.activity, st)
         update()
@@ -36,19 +37,22 @@ class StatusCard(private val host: Host) {
     init { monitorSwitch = makeSwitch(); update() }
 
     fun update() {
-        val missing = Perms.missing(host.activity)
-        val status = StatusRules.evaluate(st.monitoring, missing, !host.system.batteryUnrestricted(), st.diagAt, System.currentTimeMillis())
+        val sms = st.mode == Store.MODE_SMS
+        val missing = Perms.missing(host.activity, st.mode)
+        val battery = !host.system.batteryUnrestricted()
+        val status = if (sms) StatusRules.evaluateSms(st.monitoring, missing, battery)
+        else StatusRules.evaluate(st.monitoring, missing, battery, st.diagAt, System.currentTimeMillis())
         val p = k.p
         val (accent, bg) = when (status.level) { Level.GREEN -> p.ok to p.okBg; Level.AMBER -> p.warn to p.warnBg; Level.RED -> p.bad to p.badBg }
         title.text = when (status.reason) {
-            Reason.OK -> s.statusGreen(status.minutesSinceCheck ?: 0)
+            Reason.OK -> if (sms) s.statusSmsOn else s.statusGreen(status.minutesSinceCheck ?: 0)
             Reason.BATTERY_RESTRICTED, Reason.NO_RECENT_CHECK -> s.statusAmber
             Reason.MONITORING_OFF -> s.statusOff
             Reason.PERMISSION_MISSING -> s.statusPermission
         }
         title.setTextColor(accent)
         detail.text = when (status.reason) {
-            Reason.OK -> ""
+            Reason.OK -> if (sms) s.statusSmsDetail else ""
             Reason.BATTERY_RESTRICTED -> s.batteryDetail
             Reason.NO_RECENT_CHECK -> s.staleDetail(status.minutesSinceCheck)
             Reason.MONITORING_OFF -> s.statusOffDetail
@@ -72,7 +76,7 @@ class StatusCard(private val host: Host) {
 
     private fun fix(f: Fix) = when (f) {
         Fix.TURN_ON -> {
-            if (!Perms.allGranted(host.activity)) host.requestMissingPermissions()
+            if (!Perms.allGranted(host.activity, st.mode)) host.requestMissingPermissions()
             else { MonitoringControl.enable(host.activity, st); update() }
         }
         Fix.GRANT -> host.requestMissingPermissions()

@@ -38,6 +38,8 @@ interface Host {
     fun retry(entryId: String)
     fun changeLanguage(code: String)
     fun changeTheme(mode: String)
+    /** Switches between missed-call reports and SMS forwarding, asking for the permissions the new mode needs. */
+    fun changeMode(mode: String)
     /** Goes back from Settings, asking before unsaved changes are thrown away. */
     fun leaveSettings()
 

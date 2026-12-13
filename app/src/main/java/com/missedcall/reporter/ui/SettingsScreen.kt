@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import com.missedcall.reporter.MonitorService
 import com.missedcall.reporter.Policy
 import com.missedcall.reporter.Recipients
+import com.missedcall.reporter.Store
 import com.missedcall.reporter.Strings
 import com.missedcall.reporter.Tpl
 import com.missedcall.reporter.ThemeMode
@@ -37,6 +38,11 @@ class SettingsScreen(private val host: Host) {
         val modes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
         addView(k.segmented(listOf(s.themeSystem, s.themeLight, s.themeDark), modes.indexOf(st.theme).coerceAtLeast(0)) { host.changeTheme(modes[it]) })
 
+        addView(k.section(s.modeTitle))
+        val smsMode = st.mode == Store.MODE_SMS
+        addView(k.segmented(listOf(s.modeCalls, s.modeSms), if (smsMode) 1 else 0) { host.changeMode(if (it == 1) Store.MODE_SMS else Store.MODE_CALLS) })
+        addView(k.hint(if (smsMode) s.modeSmsHint else s.modeCallsHint))
+
         addView(k.section(s.profileTitle))
         val profile = ProfileForm(host, d.profile) { p -> edit { it.copy(profile = p) } }
         addView(profile.view)
@@ -47,16 +53,23 @@ class SettingsScreen(private val host: Host) {
         addView(SimPicker.build(host, d.sim) { v -> edit { it.copy(sim = v) } })
 
         addView(k.section(s.templateTitle))
-        val tpl = k.edit("", d.template, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE).apply { gravity = Gravity.TOP or Gravity.START; minLines = 2 }
+        val tpl = k.edit("", if (smsMode) d.smsTemplate else d.template, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE).apply { gravity = Gravity.TOP or Gravity.START; minLines = 2 }
         val preview = k.tv("", 15f); val tooLong = k.tv(s.previewTooLong, 14f, true, k.p.bad); val tplErr = k.error()
         fun updatePreview() {
             val p = draft().profile
-            val rendered = Tpl.render(tpl.text.toString(), p.name.trim(), p.company(), s.previewName, "+201000000000", System.currentTimeMillis())
+            val current = if (smsMode) draft().smsTemplate else draft().template
+            val rendered = Tpl.render(current, p.name.trim(), p.company(), s.previewName, "+201000000000", System.currentTimeMillis(),
+                if (smsMode) s.previewSmsText else "")
             preview.text = s.preview(rendered)
             tooLong.visibility = if (Tpl.count(rendered).second > 1) View.VISIBLE else View.GONE
         }
-        k.onText(tpl) { v -> edit { it.copy(template = v) }; tplErr.visibility = View.GONE; updatePreview() }
-        addView(tpl); addView(tplErr); addView(preview); addView(tooLong); updatePreview()
+        k.onText(tpl) { v ->
+            if (smsMode) edit { it.copy(smsTemplate = v) } else edit { it.copy(template = v) }
+            tplErr.visibility = View.GONE; updatePreview()
+        }
+        addView(tpl)
+        if (smsMode) addView(k.hint(s.smsTemplateHint))
+        addView(tplErr); addView(preview); addView(tooLong); updatePreview()
 
         addView(k.section(s.sendingOptions))
         addView(k.switch(s.activeSwitch, d.activeOn) { v -> edit { it.copy(activeOn = v) } })
@@ -94,12 +107,13 @@ class SettingsScreen(private val host: Host) {
             recipients.showErrors(rec.errors)?.let { if (first == null) first = it }
             val imp = Recipients.validate(cur.important, requireOne = false)
             important.showErrors(imp.errors)?.let { if (first == null) { Drafts.advancedOpen = true; fold.visibility = View.VISIBLE; first = it } }
-            if (cur.template.isBlank()) { tplErr.text = s.templateError; tplErr.visibility = View.VISIBLE; if (first == null) first = tpl }
+            if (smsMode && cur.smsTemplate.isBlank()) { tplErr.text = s.templateError; tplErr.visibility = View.VISIBLE; if (first == null) first = tpl }
+            if (!smsMode && cur.template.isBlank()) { tplErr.text = s.templateError; tplErr.visibility = View.VISIBLE; if (first == null) first = tpl }
             val cap = cur.capMax.trim().toIntOrNull()
             if (cur.capOn && (cap == null || cap < 1 || cap > 1000)) { capErr.text = s.errCap; capErr.visibility = View.VISIBLE; if (first == null) first = capEd }
             first?.let { k.scrollTo(it); return@btn }
             host.profile.save(cur.profile.toProfile())
-            st.recipients = rec.numbers; st.sim = cur.sim; st.template = cur.template
+            st.recipients = rec.numbers; st.sim = cur.sim; st.template = cur.template; st.smsTemplate = cur.smsTemplate
             st.activeOn = cur.activeOn; st.activeStart = cur.activeStart; st.activeEnd = cur.activeEnd
             st.mergeOn = cur.mergeOn; st.capOn = cur.capOn
             if (cap != null && cap in 1..1000) st.capMax = cap

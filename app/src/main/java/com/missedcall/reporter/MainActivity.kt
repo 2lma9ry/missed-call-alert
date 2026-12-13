@@ -82,10 +82,14 @@ class MainActivity : Activity(), Host {
 
     override fun onResume() {
         super.onResume()
-        if (store.setupDone && store.monitoring && Perms.allGranted(this)) {
-            MonitorService.start(this); CatchUpJob.schedule(this)
-            val app = applicationContext
-            Runner.run { Reporter.checkAndReport(app, "app-open"); ui.post { if (screen == Screen.DASH && store.setupDone) render() } }
+        if (store.setupDone && store.monitoring && Perms.allGranted(this, store.mode)) {
+            if (store.mode == Store.MODE_SMS) {
+                MonitoringControl.applyMode(this, store)      // no service and no catch-up in SMS mode
+            } else {
+                MonitorService.start(this); CatchUpJob.schedule(this)
+                val app = applicationContext
+                Runner.run { Reporter.checkAndReport(app, "app-open"); ui.post { if (screen == Screen.DASH && store.setupDone) render() } }
+            }
         }
         if (screen == Screen.DASH || !store.setupDone) render()
         ui.removeCallbacks(statusTick); ui.postDelayed(statusTick, 30_000)
@@ -155,9 +159,16 @@ class MainActivity : Activity(), Host {
     override fun changeLanguage(code: String) { store.lang = code; render() }
     override fun changeTheme(mode: String) { store.theme = mode; recreate() }
 
+    override fun changeMode(mode: String) {
+        if (store.mode == mode) return
+        MonitoringControl.setMode(this, store, mode)
+        if (!Perms.allGranted(this, mode)) requestMissingPermissions()
+        render()
+    }
+
     // ---------- permissions ----------
     override fun requestMissingPermissions() {
-        val wanted = Perms.missing(this) + (if (Build.VERSION.SDK_INT >= 33 && !Perms.has(this, Manifest.permission.POST_NOTIFICATIONS))
+        val wanted = Perms.missing(this, store.mode) + (if (Build.VERSION.SDK_INT >= 33 && !Perms.has(this, Manifest.permission.POST_NOTIFICATIONS))
             listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList())
         if (wanted.isEmpty()) return
         // a permission that was asked before and has no rationale was refused for good: only App info can grant it
@@ -187,10 +198,14 @@ class MainActivity : Activity(), Host {
         if (!Perms.has(this, Manifest.permission.SEND_SMS)) { output.text = s.smsNotGranted; return }
         if (store.recipients.isEmpty()) { output.text = s.noRecipients; return }
         val now = System.currentTimeMillis()
-        val txt = s.testPrefix + Tpl.render(store.template, store.owner, store.company, s.testCaller, "+201000000000", now)
+        val sms = store.mode == Store.MODE_SMS
+        val txt = s.testPrefix + (if (sms)
+            Tpl.render(store.smsTemplate, store.owner, store.company, s.testCaller, "+201000000000", now, s.testSmsBody)
+        else Tpl.render(store.template, store.owner, store.company, s.testCaller, "+201000000000", now))
+        val caller = if (sms) s.smsFrom(s.testCaller + " +201000000000") else s.testCaller + " +201000000000"
         output.text = s.testSending
         Runner.run {
-            val eid = Reporter.send(applicationContext, txt, s.testCaller + " +201000000000", true, now)
+            val eid = Reporter.send(applicationContext, txt, caller, true, now)
             ui.post { watch(eid, output) }
         }
     }
