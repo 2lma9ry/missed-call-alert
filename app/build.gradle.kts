@@ -11,8 +11,8 @@ android {
         applicationId = "com.missedcall.reporter"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "2.5.0"
+        versionCode = 14
+        versionName = "2.5.1"
     }
     val ksFile = rootProject.file("keystore.properties")
     val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
