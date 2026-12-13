@@ -64,7 +64,7 @@ class SmsForwardTest {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [JvmSmsManager::class])
 class SmsModeTest {
     private lateinit var app: android.app.Application
     private lateinit var st: Store
