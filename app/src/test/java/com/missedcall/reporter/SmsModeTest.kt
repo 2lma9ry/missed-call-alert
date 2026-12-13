@@ -81,6 +81,7 @@ class SmsModeTest {
         st.setupDone = true; st.monitoring = true; st.termsVersion = Terms.VERSION; st.mode = Store.MODE_SMS
         st.owner = "Owner"; st.company = "Co"; st.recipients = listOf("+201000000001"); st.lang = "en"
         st.activeOn = false; st.mergeOn = true; st.capOn = false
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIgnoringBatteryOptimizations(app.packageName, true)
     }
 
     private fun history() = (0 until st.history().length()).map { st.history().getJSONObject(it) }
@@ -110,12 +111,23 @@ class SmsModeTest {
         assertEquals(1, e.size)
         assertTrue(e[0].getString("text").startsWith("[IMPORTANT]"))
     }
-    @Test fun outsideWorkingHoursItIsSkippedButTheTextIsKept() {
+    @Test fun workingHoursNeverStopSmsForwarding() {
         st.activeOn = true; st.activeStart = 11 * 60; st.activeEnd = 20 * 60
         SmsForward.dispatch(app, st, listOf(msg("night message", whenMs = at(23, 0))))
         val e = history()[0]
-        assertEquals("skipped", e.getJSONArray("results").getJSONObject(0).getString("status"))
+        assertEquals("a message cannot wait for the window", "queued", e.getJSONArray("results").getJSONObject(0).getString("status"))
         assertTrue(e.getString("text").contains("night message"))
+    }
+    @Test fun anAlphanumericSenderForwardsLikeANumber() {
+        SmsForward.dispatch(app, st, listOf(msg("Your Facebook code is 483920", from = "Facebook")))
+        val e = history()[0]
+        assertEquals("Facebook", e.getString("caller").removePrefix("SMS from "))
+        assertTrue(e.getString("text"), e.getString("text").contains("Your Facebook code is 483920"))
+        assertEquals("queued", e.getJSONArray("results").getJSONObject(0).getString("status"))
+    }
+    @Test fun anEmptySenderStillForwards() {
+        SmsForward.dispatch(app, st, listOf(msg("code 1111", from = "")))
+        assertTrue(history()[0].getString("text").contains("code 1111"))
     }
     @Test fun theDailyCapStopsForwarding() {
         st.capOn = true; st.capMax = 1
@@ -165,7 +177,7 @@ class SmsModeTest {
         assertTrue(edits(a).any { it.text.toString() == Store.DEFAULT_TEMPLATE })
         buttons(a).first { it.text.toString() == "رسايل واردة" }.performClick()
         assertEquals(Store.MODE_SMS, st.mode)
-        assertTrue(labels(a).any { it.contains("بنفس ساعات العمل") })
+        assertTrue(labels(a).any { it.contains("أي مرسل وأي وقت") })
         assertTrue(edits(a).any { it.text.toString() == Store.DEFAULT_SMS_TEMPLATE })
         assertFalse(edits(a).any { it.text.toString() == Store.DEFAULT_TEMPLATE })
         edits(a).first { it.text.toString() == Store.DEFAULT_SMS_TEMPLATE }.setText("من {name}: {text}")

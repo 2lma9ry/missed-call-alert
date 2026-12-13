@@ -53,7 +53,10 @@
 
         <service android:name=".CatchUpJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
+        <!-- No android:permission on this receiver on purpose: some OEM builds (Xiaomi included) deliver
+             SMS_RECEIVED from the messaging app, which does not hold BROADCAST_SMS, so the message would be
+             dropped without a trace. -->
+        <receiver android:name=".SmsReceiver" android:exported="true">
             <intent-filter android:priority="999">
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>

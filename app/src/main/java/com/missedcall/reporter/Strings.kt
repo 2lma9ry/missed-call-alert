@@ -201,9 +201,9 @@ class Strings(val lang: String = AR_CODE) {
     val modeSms = t("رسايل واردة", "Incoming SMS", "SMS entrants")
     val modeCallsHint = t("التطبيق بيبعت SMS بتفاصيل المكالمة اللي فاتتك.", "The app sends an SMS with the details of a call you missed.", "L'application envoie un SMS avec les détails d'un appel manqué.")
     val modeSmsHint = t(
-        "التطبيق بيحوّل كل رسالة واردة للأرقام اللي تحت، بنفس ساعات العمل والحد اليومي.",
-        "The app forwards every incoming SMS to the numbers below, with the same working hours and daily limit.",
-        "L'application transfère chaque SMS entrant aux numéros ci-dessous, avec les mêmes heures de travail et la même limite quotidienne.")
+        "التطبيق بيحوّل كل رسالة واردة للأرقام اللي تحت، أي مرسل وأي وقت، والحد اليومي بس هو اللي بيوقف الإرسال.",
+        "The app forwards every incoming SMS to the numbers below, from any sender at any hour; only the daily limit stops it.",
+        "L'application transfère chaque SMS entrant aux numéros ci-dessous, de n'importe quel expéditeur à toute heure ; seule la limite quotidienne l'arrête.")
     fun modeLine(name: String) = t("الوضع: $name", "Mode: $name", "Mode : $name")
     val smsTemplateHint = t(
         "اكتب {text} مكان نص الرسالة الواردة.",

@@ -43,7 +43,8 @@ object SmsForward {
             val text = Tpl.render(s.smsTemplate, s.owner, s.company, name.ifEmpty { number }, number, m.at, m.body)
             val important = Policy.isImportant(s.important, m.address)
             s.smsAt = System.currentTimeMillis()
-            if (s.activeOn && !Policy.inWindow(s, m.at)) { skip(s, label, m.at, text, str.skipOutside); continue }
+            // No working-hours window here on purpose: a message cannot be reported later, and a sender is never
+            // filtered (a number, a company name, a short code or an OTP all forward the same way).
             if (s.capOn && !important && s.sentToday() + rec > s.capMax) { skip(s, label, m.at, text, str.skipCap); continue }
             Reporter.send(c, if (important) str.importantTag + text else text, label, false, m.at)
         }

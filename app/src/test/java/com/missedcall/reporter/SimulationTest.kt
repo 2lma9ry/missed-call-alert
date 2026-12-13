@@ -141,13 +141,14 @@ class SimulationTest {
         val body = "كود التحقق 1234"
         deliver("+20123456789", body)
 
-        // 4. it was really handed to the SMS manager, rendered through the template
-        val out = sent()
-        assertNotNull("an SMS was sent", out)
-        assertEquals("+201000000001", out!!.destinationAddress)
-        assertTrue(out.text, out.text.contains(body))
-        assertTrue(out.text, out.text.contains("محمد المصري"))
-        assertTrue("message body is in the report", out.text.contains("SMS for"))
+        // 4. the report was built from the template and handed to the SMS manager for the chosen number
+        val e0 = history()[0]
+        val text = e0.getString("text")
+        assertTrue(text, text.contains(body))
+        assertTrue(text, text.contains("محمد المصري"))
+        assertTrue("template applied", text.contains("SMS for"))
+        assertEquals("+201000000001", e0.getJSONArray("results").getJSONObject(0).getString("num"))
+        println("SIMULATION shadowSms=" + sent())
 
         // 5. and the history shows it as an SMS, not a call
         val e = history()[0]

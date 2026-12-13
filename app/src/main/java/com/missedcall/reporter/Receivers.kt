@@ -46,11 +46,19 @@ class SmsReceiver : BroadcastReceiver() {
         val s = Store(c)
         if (!s.setupDone || !s.monitoring || s.mode != Store.MODE_SMS) return
         if (!Perms.has(c, android.Manifest.permission.RECEIVE_SMS) || !Perms.has(c, android.Manifest.permission.SEND_SMS)) return
-        val parts = try {
-            android.provider.Telephony.Sms.Intents.getMessagesFromIntent(i).map {
-                SmsForward.Part(it.originatingAddress ?: "", it.messageBody ?: "", it.timestampMillis)
-            }
-        } catch (e: Exception) { return }
+        // Parse the PDUs ourselves: this is exactly what the platform's own helper does, and it keeps the
+        // receiver testable without the framework helper (which some runtimes stub out).
+        val format = i.getStringExtra("format")
+        val raw = i.getSerializableExtra("pdus") as? Array<*> ?: return
+        val parts = ArrayList<SmsForward.Part>()
+        for (p in raw) {
+            val bytes = p as? ByteArray ?: continue
+            try {
+                val msg = if (format != null) android.telephony.SmsMessage.createFromPdu(bytes, format)
+                else @Suppress("DEPRECATION") android.telephony.SmsMessage.createFromPdu(bytes)
+                if (msg != null) parts.add(SmsForward.Part(msg.originatingAddress ?: "", msg.messageBody ?: "", msg.timestampMillis))
+            } catch (e: Exception) { }
+        }
         if (parts.isEmpty()) return
         val app = c.applicationContext
         val done = goAsync()
